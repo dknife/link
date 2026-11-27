@@ -352,10 +352,10 @@
   .controls button.active { background: var(--c); color: #fff; }
   .controls button.active .ico { background: rgba(255,255,255,.22); color: #fff; }
   .controls button:disabled { opacity: .4; cursor: default; }
-  #resetBtn { --c: var(--accent-3); }
+  #undoBtn { --c: var(--accent-3); }
   #modeBtn { --c: var(--warn); }
   #hintBtn { --c: var(--amber); }
-  #muteBtn { --c: var(--accent); }
+  #resetBtn { --c: var(--accent); }
 
   .help { margin-top: 16px; font-size: 12px; color: var(--ink-3); text-align: center; line-height: 1.9; }
   .help kbd {
@@ -364,6 +364,112 @@
   }
   .help a { color: var(--ink-3); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   .help a:hover { color: var(--ink-2); }
+
+  /* ===== 헤더 우측 / 아이콘 버튼 ===== */
+  .top-right { display: flex; align-items: center; gap: 8px; }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 14px; border: none; cursor: pointer;
+    display: grid; place-items: center; color: var(--ink);
+    background: var(--surface); box-shadow: var(--shadow), 0 0 0 1px var(--line);
+    transition: transform .15s;
+  }
+  .icon-btn:hover { transform: translateY(-1px); }
+  .icon-btn:active { transform: scale(.94); }
+  .icon-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+
+  /* ===== 공용 버튼 ===== */
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%;
+    padding: 15px 20px; border-radius: 18px; border: none; cursor: pointer;
+    font: inherit; font-size: 16px; font-weight: 800; letter-spacing: -0.01em;
+    transition: transform .15s, filter .2s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  .btn-primary {
+    color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 12px 30px rgba(143,132,255,.45), inset 0 1px 0 rgba(255,255,255,.3), inset 0 -3px 0 rgba(0,0,0,.18);
+  }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-ghost { color: var(--ink); background: var(--surface-2); box-shadow: 0 0 0 1px var(--line); }
+  .btn-ghost:hover { filter: brightness(1.15); }
+  .btn-danger { color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, var(--surface-2)); }
+  .btn small { font-size: 12px; font-weight: 700; opacity: .75; }
+
+  /* ===== 타이틀 화면 ===== */
+  .screen {
+    position: fixed; inset: 0; z-index: 40;
+    display: flex; align-items: center; justify-content: center; padding: 24px 20px;
+    background: radial-gradient(circle at 50% 30%, rgba(60,45,160,.55), rgba(13,12,29,.92) 70%);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  }
+  .screen.hide { animation: screenOut .45s cubic-bezier(.7,0,.84,0) forwards; }
+  .screen.enter { animation: screenIn .5s cubic-bezier(.16,1,.3,1); }
+  @keyframes screenOut { to { opacity: 0; transform: scale(1.06); visibility: hidden; } }
+  @keyframes screenIn { from { opacity: 0; transform: scale(.96); } }
+  .title-card { width: 100%; max-width: 360px; text-align: center; }
+  .title-card .eyebrow { font-size: 14px; padding: 6px 14px 6px 10px; margin-bottom: 14px; animation: riseIn .6s cubic-bezier(.16,1,.3,1) both; }
+  .title-card .eyebrow svg { width: 15px; height: 15px; }
+  .logo-kicker { font-size: 12px; font-weight: 900; letter-spacing: .5em; margin-left: .5em; color: var(--accent-3); text-shadow: 0 0 14px rgba(79,216,255,.6); animation: riseIn .6s cubic-bezier(.16,1,.3,1) .1s both; }
+  .logo { font-size: 64px; margin: 8px 0 0; animation: stampIn .7s cubic-bezier(.34,1.56,.64,1) .15s both; }
+  .title-mascot { width: 140px; height: 140px; margin: 10px auto 18px; animation: riseIn .7s cubic-bezier(.16,1,.3,1) .3s both; }
+  .title-mascot .mascot { width: 140px; height: 140px; cursor: default; }
+  .title-mascot .m-body { animation: hop 1.4s cubic-bezier(.34,1.56,.64,1) infinite !important; }
+  .title-mascot .m-arm-r { animation: waveR .35s ease-in-out infinite alternate !important; }
+  .title-mascot .m-smile { display: none !important; }
+  .title-mascot .m-open { display: inline !important; }
+  .title-actions { display: grid; gap: 10px; animation: riseIn .7s cubic-bezier(.16,1,.3,1) .4s both; }
+  .title-stats {
+    display: flex; justify-content: center; gap: 22px; margin-top: 18px;
+    font-size: 12px; font-weight: 700; color: var(--ink-3); animation: riseIn .7s cubic-bezier(.16,1,.3,1) .5s both;
+  }
+  .title-stats b { display: block; font-size: 18px; color: var(--ink); font-weight: 800; font-variant-numeric: tabular-nums; }
+
+  /* ===== 모달 시트 ===== */
+  .sheet-wrap {
+    position: fixed; inset: 0; z-index: 45; display: none;
+    align-items: center; justify-content: center; padding: 20px;
+    background: rgba(5,5,15,.62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+  .sheet-wrap.open { display: flex; animation: fadeIn .25s ease both; }
+  @keyframes fadeIn { from { opacity: 0; } }
+  .sheet {
+    position: relative; width: 100%; max-width: 400px; max-height: calc(100vh - 40px); overflow-y: auto;
+    padding: 22px 20px 20px; border-radius: 26px;
+    background: var(--surface); box-shadow: var(--shadow-lg), 0 0 0 1px var(--line);
+    animation: sheetIn .45s cubic-bezier(.34,1.4,.64,1) both;
+  }
+  @keyframes sheetIn { from { opacity: 0; transform: translateY(24px) scale(.96); } }
+  .sheet h2 { margin: 0 0 4px; font-size: 22px; font-weight: 900; letter-spacing: -0.03em; }
+  .sheet .sub { margin: 0 0 16px; font-size: 13px; color: var(--ink-3); font-weight: 600; }
+  .sheet-close { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 12px; box-shadow: none; background: var(--surface-2); }
+  .steps { display: grid; gap: 10px; margin-bottom: 14px; }
+  .step { display: flex; gap: 14px; align-items: center; padding: 12px; border-radius: 18px; background: var(--surface-2); }
+  .step svg { flex: 0 0 auto; width: 76px; height: 76px; border-radius: 14px; background: var(--bg); }
+  .step b { display: block; font-size: 15px; font-weight: 800; margin-bottom: 3px; }
+  .step span { font-size: 13px; line-height: 1.5; color: var(--ink-2); font-weight: 500; }
+  .step .n {
+    display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 7px; margin-right: 6px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; font-size: 12px; font-weight: 900; vertical-align: 1px;
+  }
+  .tips { margin: 0 0 16px; padding: 0; list-style: none; display: grid; gap: 7px; }
+  .tips li { font-size: 13px; color: var(--ink-2); line-height: 1.5; padding-left: 18px; position: relative; }
+  .tips li::before { content: ''; position: absolute; left: 4px; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-3); }
+  .tips kbd { font: inherit; font-size: 11px; font-weight: 800; color: var(--ink); padding: 1px 6px; border-radius: 6px; background: var(--surface-2); box-shadow: 0 0 0 1px var(--line); }
+
+  .set-list { display: grid; gap: 8px; margin-bottom: 14px; }
+  .set-row {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--surface-2);
+    font-size: 15px; font-weight: 700; cursor: pointer; border: none; color: var(--ink); font-family: inherit; width: 100%; text-align: left;
+  }
+  .set-row .si { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--c); }
+  .set-row .si svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .set-row .grow { flex: 1; }
+  .set-row .chev { color: var(--ink-3); font-size: 18px; }
+  .switch { position: relative; width: 46px; height: 28px; border-radius: 99px; background: var(--line); transition: background .2s; flex: 0 0 auto; }
+  .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.3); transition: transform .25s cubic-bezier(.34,1.56,.64,1); }
+  .switch.on { background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+  .switch.on::after { transform: translateX(18px); }
 
   /* ===== 게임 텍스트 그래픽 ===== */
   .gtext {
@@ -449,7 +555,10 @@
       <div class="eyebrow"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>이안이를 위한</div>
       <h1>슬리더링크</h1>
     </div>
-    <div class="level-pill" id="levelPill">LEVEL <b id="levelVal">1</b></div>
+    <div class="top-right">
+      <div class="level-pill" id="levelPill">LEVEL <b id="levelVal">1</b></div>
+      <button class="icon-btn" id="menuBtn" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+    </div>
   </header>
 
   <section class="stats">
@@ -560,17 +669,80 @@
   </div>
 
   <nav class="controls">
-    <button id="resetBtn"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></span>초기화</button>
+    <button id="undoBtn"><span class="ico"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></span>되돌리기</button>
     <button id="modeBtn"><span class="ico"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span>✕ 표시</button>
     <button id="hintBtn"><span class="ico"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span>힌트</button>
-    <button id="muteBtn"><span class="ico"><svg viewBox="0 0 24 24" id="muteIcon"></svg></span><span id="muteLabel">소리</span></button>
+    <button id="resetBtn"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></span>초기화</button>
   </nav>
 
-  <footer class="help">
-    클릭·드래그로 선 긋기 &nbsp;·&nbsp; 오른쪽 클릭으로 ✕ 표시<br>
-    <kbd>R</kbd> 초기화 &nbsp;<kbd>X</kbd> ✕ 모드 &nbsp;<kbd>H</kbd> 힌트 &nbsp;<kbd>Enter</kbd> 다음 &nbsp;·&nbsp; <a id="restartLink">처음부터</a>
-  </footer>
+  <footer class="help">링코와 함께하는 이안이의 퍼즐 모험</footer>
 </main>
+
+<!-- 타이틀 화면 -->
+<div class="screen" id="titleScreen">
+  <div class="title-card">
+    <div class="eyebrow"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>이안이를 위한</div>
+    <div class="logo-kicker">SLITHER LINK</div>
+    <div class="logo gtext">슬리더링크</div>
+    <div class="title-mascot" id="titleMascot"></div>
+    <div class="title-actions">
+      <button class="btn btn-primary" id="playBtn"><svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg><span id="playLabel">시작하기</span></button>
+      <button class="btn btn-ghost" id="newGameBtn">새 게임</button>
+      <button class="btn btn-ghost" id="howBtn">게임 방법</button>
+    </div>
+    <div class="title-stats">
+      <div><b id="tsLevel">1</b>레벨</div>
+      <div><b id="tsSolved">0</b>해결</div>
+      <div><b id="tsScore">0</b>점수</div>
+    </div>
+  </div>
+</div>
+
+<!-- 게임 방법 -->
+<div class="sheet-wrap" id="howSheet">
+  <div class="sheet">
+    <button class="icon-btn sheet-close" data-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2>게임 방법</h2>
+    <p class="sub">세 가지 규칙만 기억하면 돼!</p>
+    <div class="steps">
+      <div class="step">
+        <svg viewBox="0 0 76 76"><g fill="#5b5980"><circle cx="18" cy="18" r="3"/><circle cx="38" cy="18" r="3"/><circle cx="58" cy="18" r="3"/><circle cx="18" cy="38" r="3"/><circle cx="58" cy="38" r="3"/><circle cx="18" cy="58" r="3"/><circle cx="38" cy="58" r="3"/><circle cx="58" cy="58" r="3"/></g><path d="M18 18H58V38" stroke="#8f84ff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="38" r="3" fill="#5b5980"/><path d="M50 52l8 6-3 1 2 4-2 1-2-4-3 2z" fill="#fff"/></svg>
+        <div><b><span class="n">1</span>점을 이어 선 긋기</b><span>점 사이를 누르거나 드래그해서 선을 그어.</span></div>
+      </div>
+      <div class="step">
+        <svg viewBox="0 0 76 76"><g fill="#5b5980"><circle cx="18" cy="18" r="3"/><circle cx="58" cy="18" r="3"/><circle cx="18" cy="58" r="3"/><circle cx="58" cy="58" r="3"/></g><path d="M18 18V58H58V18" stroke="#34d399" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="38" y="46" text-anchor="middle" font-size="24" font-weight="900" fill="#34d399" font-family="sans-serif">3</text></svg>
+        <div><b><span class="n">2</span>숫자 = 둘러싼 선의 수</b><span>칸의 숫자만큼 그 칸의 네 변 중에 선을 그어야 해.</span></div>
+      </div>
+      <div class="step">
+        <svg viewBox="0 0 76 76"><path d="M14 14H46V30H62V62H14Z" stroke="#ff7ab8" stroke-width="5" fill="rgba(255,122,184,.15)" stroke-linejoin="round"/><circle cx="38" cy="40" r="7" fill="#8f84ff"/><circle cx="35.5" cy="39" r="1.5" fill="#fff"/><circle cx="40.5" cy="39" r="1.5" fill="#fff"/></svg>
+        <div><b><span class="n">3</span>하나의 고리 완성</b><span>모든 선이 갈림길 없이 이어져 닫힌 고리 하나가 되면 클리어!</span></div>
+      </div>
+    </div>
+    <ul class="tips">
+      <li>선이 없는 곳은 <b>✕ 표시</b>(오른쪽 클릭)로 체크해 두면 편해.</li>
+      <li>주황색 점은 아직 끝이 열린 곳, 빨간 점은 갈림길이야.</li>
+      <li>단축키: <kbd>Z</kbd> 되돌리기 <kbd>X</kbd> ✕모드 <kbd>H</kbd> 힌트 <kbd>R</kbd> 초기화 <kbd>Enter</kbd> 다음</li>
+    </ul>
+    <button class="btn btn-primary" data-close>알겠어!</button>
+  </div>
+</div>
+
+<!-- 설정 / 일시정지 -->
+<div class="sheet-wrap" id="menuSheet">
+  <div class="sheet">
+    <button class="icon-btn sheet-close" data-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2>일시정지</h2>
+    <p class="sub" id="menuSub">레벨 1 · 0:00</p>
+    <div class="set-list">
+      <button class="set-row" id="soundRow" style="--c: var(--accent)"><span class="si"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></span><span class="grow">효과음</span><span class="switch" id="soundSw"></span></button>
+      <button class="set-row" id="vibRow" style="--c: var(--accent-2)"><span class="si"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 8v8M21 8v8"/></svg></span><span class="grow">진동 (모바일)</span><span class="switch" id="vibSw"></span></button>
+      <button class="set-row" id="menuHow" style="--c: var(--accent-3)"><span class="si"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/></svg></span><span class="grow">게임 방법</span><span class="chev">›</span></button>
+      <button class="set-row" id="menuTitle" style="--c: var(--amber)"><span class="si"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><span class="grow">타이틀 화면</span><span class="chev">›</span></button>
+    </div>
+    <button class="btn btn-primary" data-close>계속하기</button>
+    <button class="btn btn-danger" id="restartBtn" style="margin-top:8px">처음부터 다시 (레벨 1)</button>
+  </div>
+</div>
 
 <script>
 (function () {
@@ -583,7 +755,7 @@
   const boardWrap = $('boardWrap');
   const mascotEl = $('mascot'), bubbleEl = $('bubble');
   const winBanner = $('winBanner'), nextBtn = $('nextBtn');
-  const resetBtn = $('resetBtn'), modeBtn = $('modeBtn'), hintBtn = $('hintBtn'), muteBtn = $('muteBtn');
+  const resetBtn = $('resetBtn'), modeBtn = $('modeBtn'), hintBtn = $('hintBtn'), undoBtn = $('undoBtn');
 
   // ===== 테마 (CSS 변수 → 캔버스) =====
   const T = {};
@@ -614,7 +786,8 @@
   // ===== 상태 =====
   const SAVE_KEY = 'slitherlink-dynamic-v1';
   const state = {
-    level: 1, solvedCount: 0, score: 0, shownScore: 0, muted: false,
+    level: 1, solvedCount: 0, score: 0, shownScore: 0, muted: false, vibrate: true,
+    history: [], group: 0, replaying: false, pausedAt: 0,
     size: 4, puzzle: [], solution: [], solutionSet: new Set(),
     h: [], v: [], hL: [], hX: [], vL: [], vX: [],
     cStat: [], cS: [], cBad: [], cPop: [], dotDeg: [],
@@ -637,6 +810,7 @@
         state.solvedCount = s.solvedCount | 0;
         state.score = s.score | 0;
         state.muted = !!s.muted;
+        state.vibrate = s.vibrate !== false;
       }
     } catch (e) { /* 저장소 사용 불가 */ }
     state.shownScore = state.score;
@@ -644,9 +818,13 @@
   function save() {
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify({
-        level: state.level, solvedCount: state.solvedCount, score: state.score, muted: state.muted,
+        level: state.level, solvedCount: state.solvedCount, score: state.score, muted: state.muted, vibrate: state.vibrate,
       }));
     } catch (e) { /* 무시 */ }
+  }
+  // 모바일 햅틱
+  function buzz(pattern) {
+    if (state.vibrate && navigator.vibrate) { try { navigator.vibrate(pattern); } catch (e) { /* 무시 */ } }
   }
 
   // ===== 사운드 =====
@@ -1050,7 +1228,10 @@
       { left: x0 + 'px', top: (y0 - 30) + 'px', transform: 'translate(-50%,-50%) scale(1.5)', opacity: 1, offset: 0.3 },
       { left: x1 + 'px', top: y1 + 'px', transform: 'translate(-50%,-50%) scale(.5)', opacity: .9 },
     ], { duration: 1100, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' });
-    anim.onfinish = () => { el.remove(); bump($('scoreStat')); sfx.star(2); };
+    let done = false;
+    const finish = () => { if (done) return; done = true; el.remove(); bump($('scoreStat')); sfx.star(2); };
+    anim.onfinish = finish;
+    setTimeout(finish, 1300);
   }
 
   // ===== 이펙트: 화면 전체 =====
@@ -1434,15 +1615,12 @@
 
   // ===== HUD =====
   function bump(el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
-  const ICON_ON = '<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>';
-  const ICON_OFF = '<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/>';
   function updateHUD() {
     $('levelVal').textContent = String(state.level).padStart(2, '0');
     $('solvedVal').textContent = state.solvedCount;
     $('scoreVal').textContent = Math.round(state.shownScore).toLocaleString();
-    $('muteIcon').innerHTML = state.muted ? ICON_OFF : ICON_ON;
-    $('muteLabel').textContent = state.muted ? '음소거' : '소리';
     resetBtn.disabled = hintBtn.disabled = state.solved;
+    undoBtn.disabled = state.solved || !state.history.length;
   }
   function updateProgress() {
     const N = state.size;
@@ -1491,8 +1669,9 @@
     state.solution = gen.solution.map(e => segToEdge(e.r1, e.c1, e.r2, e.c2));
     state.solutionSet = new Set(state.solution.map(edgeKey));
     state.solved = false; state.loop = null; state.inside = null;
-    state.hintsUsed = 0; state.streak = 0;
+    state.hintsUsed = 0; state.streak = 0; state.history = [];
     state.startTime = performance.now(); state.lastAction = state.startTime;
+    if (state.pausedAt) state.pausedAt = state.startTime;
     clearBoard();
     stopCelebration();
     setupCanvas();
@@ -1535,6 +1714,7 @@
     bump($('solvedStat'));
 
     sfx.win();
+    buzz([20, 50, 20, 50, 60]);
     boardWrap.classList.add('solved');
     say(pick(['해냈어, 이안! 완벽한 고리야!', '우와, 이안 천재인가?', '최고야! 고리가 반짝반짝!']), 'celebrate');
 
@@ -1600,11 +1780,15 @@
     const N = state.size;
     for (let r = 0; r <= N; r++) for (let c = 0; c < N; c++) if (state.h[r][c] === 1) { const m = edgeMid({ type: 'h', r, c }); spawnSparks(m.x, m.y, 3, [T.accent, T.accent3], 90); }
     for (let r = 0; r < N; r++) for (let c = 0; c <= N; c++) if (state.v[r][c] === 1) { const m = edgeMid({ type: 'v', r, c }); spawnSparks(m.x, m.y, 3, [T.accent, T.accent3], 90); }
+    state.group++;
+    state.history.push({ g: state.group, snap: { h: state.h.map(row => row.slice()), v: state.v.map(row => row.slice()) } });
     const keep = { hL: state.hL, vL: state.vL, hX: state.hX, vX: state.vX, p: parts.slice() };
     clearBoard();
     Object.assign(state, { hL: keep.hL, vL: keep.vL, hX: keep.hX, vX: keep.vX });
     parts.push(...keep.p);
-    say('깨끗하게 다시 시작!', 'think', 1200);
+    updateHUD();
+    buzz(20);
+    say('깨끗하게 다시 시작! (되돌리기로 복구 가능)', 'think', 1600);
   }
 
   function useHint() {
@@ -1613,8 +1797,10 @@
     const arr = e => (e.type === 'h' ? state.h : state.v)[e.r];
     const missing = state.solution.filter(e => arr(e)[e.c] !== 1);
     let edge;
+    state.group++;
     if (missing.length) {
       edge = pick(missing);
+      record(edge, arr(edge)[edge.c]);
       arr(edge)[edge.c] = 1;
       say('여기에 선이 있어!', 'think', 1800);
     } else {
@@ -1623,6 +1809,7 @@
       for (let r = 0; r < N; r++) for (let c = 0; c <= N; c++) if (state.v[r][c] === 1 && !state.solutionSet.has('v' + r + ',' + c)) wrong.push({ type: 'v', r, c });
       if (!wrong.length) return;
       edge = pick(wrong);
+      record(edge, arr(edge)[edge.c]);
       arr(edge)[edge.c] = 2;
       say('이 선은 필요 없어.', 'think', 1800);
     }
@@ -1663,9 +1850,46 @@
     return best;
   }
 
+  // ===== 되돌리기 기록 =====
+  function record(edge, prev) {
+    if (state.replaying) return;
+    state.history.push({ g: state.group, type: edge.type, r: edge.r, c: edge.c, prev });
+    if (state.history.length > 600) state.history.shift();
+  }
+  function recalc() {
+    const N = state.size;
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) state.cStat[r][c] = cellStatus(r, c);
+    for (let r = 0; r <= N; r++) for (let c = 0; c <= N; c++) state.dotDeg[r][c] = dotDegree(r, c);
+    updateProgress();
+  }
+  function undo() {
+    if (state.solved || !state.history.length) return;
+    sfx.ensure();
+    const g = state.history[state.history.length - 1].g;
+    let last = null;
+    while (state.history.length && state.history[state.history.length - 1].g === g) {
+      const rec = state.history.pop();
+      if (rec.snap) {
+        state.h = rec.snap.h.map(row => row.slice());
+        state.v = rec.snap.v.map(row => row.slice());
+      } else {
+        (rec.type === 'h' ? state.h : state.v)[rec.r][rec.c] = rec.prev;
+        last = rec;
+      }
+    }
+    recalc();
+    sfx.erase(); buzz(8);
+    if (last) { const m = edgeMid(last); spawnSparks(m.x, m.y, 6, [T.accent3, '#fff'], 90); }
+    say(pick(['한 수 물렀어!', '되돌렸어.', '다시 생각해 보자.']), 'think', 1000);
+    state.lastAction = performance.now();
+    updateHUD();
+    if (checkSolved()) win();
+  }
+
   function setEdge(edge, val) {
     const arr = edge.type === 'h' ? state.h[edge.r] : state.v[edge.r];
     const prev = arr[edge.c];
+    record(edge, prev);
     arr[edge.c] = val;
     afterMove(edge, val === 1 ? 'line' : (val === 2 ? 'x' : (prev === 1 ? 'erase' : 'unx')));
   }
@@ -1675,6 +1899,7 @@
     if (!edge) return;
     const arr = edge.type === 'h' ? state.h[edge.r] : state.v[edge.r];
     const mode = arr[edge.c] === target ? 'erase' : 'draw';
+    state.group++;
     state.drawing = { target, mode, lastEdge: edge, lx: mx, ly: my };
     setEdge(edge, mode === 'draw' ? target : 0);
   }
@@ -1704,6 +1929,7 @@
       state.streak = now - state.lastPlace < 700 ? state.streak + 1 : 0;
       state.lastPlace = now;
       sfx.place(state.streak);
+      buzz(6);
       spawnSparks(m.x, m.y, 7, [T.accent, T.accent2, T.accent3]);
     } else if (action === 'x') {
       sfx.x();
@@ -1766,6 +1992,8 @@
       say(pick(PRAISE), 'happy', 1200);
     }
     updateProgress();
+    undoBtn.disabled = state.solved || !state.history.length;
+    if (branch || newOver) buzz([25, 40, 25]); else if (newOk) buzz(14);
 
     if (checkSolved()) win();
   }
@@ -1806,27 +2034,117 @@
     modeBtn.classList.toggle('active', state.touchX);
     say(state.touchX ? '이제 누르면 ✕ 표시가 돼.' : '다시 선 긋기 모드야.', 'think', 1200);
   });
-  muteBtn.addEventListener('click', () => {
-    state.muted = !state.muted; save(); updateHUD();
-    sfx.ensure(); sfx.place(2);
+  undoBtn.addEventListener('click', undo);
+
+  // ===== 화면: 타이틀 / 시트 / 일시정지 =====
+  const titleScreen = $('titleScreen');
+  function pause() { if (!state.pausedAt) state.pausedAt = performance.now(); }
+  function resume() {
+    if (!state.pausedAt) return;
+    if (!state.solved) state.startTime += performance.now() - state.pausedAt;
+    state.pausedAt = 0;
+    state.lastAction = performance.now();
+  }
+  const titleOpen = () => !titleScreen.classList.contains('hide');
+  const openSheetEl = () => document.querySelector('.sheet-wrap.open');
+  const anyOpen = () => titleOpen() || !!openSheetEl();
+  function openSheet(id) {
+    pause();
+    if (id === 'menuSheet') syncMenu();
+    $(id).classList.add('open');
+    sfx.x();
+  }
+  function closeSheet(el) {
+    el.classList.remove('open');
+    if (!anyOpen()) resume();
+  }
+  document.querySelectorAll('.sheet-wrap').forEach(w => {
+    w.addEventListener('click', e => { if (e.target === w || e.target.closest('[data-close]')) closeSheet(w); });
   });
-  let restartArmed = 0;
-  $('restartLink').addEventListener('click', () => {
-    const now = performance.now();
-    if (now - restartArmed > 2500) {
-      restartArmed = now;
-      $('restartLink').textContent = '한 번 더 누르면 초기화';
-      setTimeout(() => { $('restartLink').textContent = '처음부터'; }, 2500);
-      return;
-    }
-    restartArmed = 0;
-    $('restartLink').textContent = '처음부터';
+  function syncMenu() {
+    $('soundSw').classList.toggle('on', !state.muted);
+    $('vibSw').classList.toggle('on', state.vibrate);
+    $('menuSub').textContent = `레벨 ${state.level} · ${$('timeVal').textContent} · 점수 ${state.score.toLocaleString()}`;
+  }
+  $('soundRow').addEventListener('click', () => { state.muted = !state.muted; save(); syncMenu(); sfx.ensure(); sfx.place(2); });
+  $('vibRow').addEventListener('click', () => { state.vibrate = !state.vibrate; save(); syncMenu(); buzz(30); });
+  $('menuHow').addEventListener('click', () => { $('menuSheet').classList.remove('open'); openSheet('howSheet'); });
+  $('menuTitle').addEventListener('click', () => { $('menuSheet').classList.remove('open'); showTitle(); });
+  $('menuBtn').addEventListener('click', () => { sfx.ensure(); openSheet('menuSheet'); });
+  $('howBtn').addEventListener('click', () => { sfx.ensure(); openSheet('howSheet'); });
+
+  // 두 번 눌러 확인하는 버튼
+  function armed(btn, label, armedLabel, action) {
+    let at = 0;
+    btn.addEventListener('click', () => {
+      const now = performance.now();
+      if (now - at > 2500) {
+        at = now; btn.textContent = armedLabel; sfx.bad(); buzz(20);
+        setTimeout(() => { btn.textContent = label; }, 2500);
+        return;
+      }
+      at = 0; btn.textContent = label;
+      action();
+    });
+  }
+  function resetProgress() {
     state.level = 1; state.solvedCount = 0; state.score = 0; state.shownScore = 0;
     save();
+  }
+  armed($('restartBtn'), '처음부터 다시 (레벨 1)', '정말? 한 번 더 누르면 초기화', () => {
+    closeSheet($('menuSheet'));
+    resetProgress();
     startLevel();
   });
+  armed($('newGameBtn'), '새 게임', '진행이 지워져요 · 한 번 더 누르기', () => {
+    resetProgress();
+    startLevel(true);
+    hideTitle();
+  });
+
+  function showTitle() {
+    pause();
+    $('tsLevel').textContent = state.level;
+    $('tsSolved').textContent = state.solvedCount;
+    $('tsScore').textContent = state.score.toLocaleString();
+    const cont = state.level > 1 || state.solvedCount > 0;
+    $('playLabel').textContent = cont ? `계속하기 · Lv.${String(state.level).padStart(2, '0')}` : '시작하기';
+    $('newGameBtn').style.display = cont ? '' : 'none';
+    clearTimeout(titleTimer);
+    titleScreen.style.display = '';
+    titleScreen.style.pointerEvents = '';
+    titleScreen.classList.remove('hide');
+    void titleScreen.offsetWidth;
+    titleScreen.classList.add('enter');
+  }
+  let titleTimer = null;
+  function hideTitle() {
+    titleScreen.classList.remove('enter');
+    titleScreen.classList.add('hide');
+    titleScreen.style.pointerEvents = 'none';
+    clearTimeout(titleTimer);
+    titleTimer = setTimeout(() => { titleScreen.style.display = 'none'; }, 460);
+    resume();
+    if (!state.solved) showSplash(state.level, state.size);
+  }
+  $('playBtn').addEventListener('click', () => {
+    sfx.ensure(); sfx.whoosh(); buzz(15);
+    hideTitle();
+  });
+
   window.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      const open = openSheetEl();
+      if (open) closeSheet(open);
+      else if (!titleOpen()) openSheet('menuSheet');
+      return;
+    }
+    if (anyOpen()) {
+      if (e.key === 'Enter' && titleOpen() && !openSheetEl()) $('playBtn').click();
+      return;
+    }
     if (e.key === 'Enter' && state.solved) nextLevel();
+    else if (e.key === 'z' || e.key === 'Z') { e.preventDefault(); undo(); }
     else if (e.key === 'r' || e.key === 'R') resetCurrent();
     else if (e.key === 'x' || e.key === 'X') modeBtn.click();
     else if (e.key === 'h' || e.key === 'H') useHint();
@@ -1835,7 +2153,7 @@
   // 오래 멈추면 팁 → 더 오래 멈추면 잠들기
   let tipShown = false;
   setInterval(() => {
-    if (state.solved || document.hidden) return;
+    if (state.solved || document.hidden || state.pausedAt) return;
     const idle = performance.now() - state.lastAction;
     if (idle > 45000 && curMood !== 'sleep') { setMood('sleep'); bubbleEl.textContent = '쿨쿨… (나를 누르면 깨어나)'; bubbleEl.className = 'bubble pop'; }
     else if (idle > 22000 && !tipShown) { tipShown = true; say(pick(TIPS), 'think', 2600); }
@@ -1851,7 +2169,7 @@
     drawBoard(t);
     updateFx(dt);
     drawFx();
-    const sec = Math.floor(state.solved ? state.finalTime : (t - state.startTime) / 1000);
+    const sec = Math.floor(state.solved ? state.finalTime : ((state.pausedAt || t) - state.startTime) / 1000);
     if (sec !== lastSec) { lastSec = sec; $('timeVal').textContent = fmtTime(Math.max(0, sec)); }
     requestAnimationFrame(frame);
   }
@@ -1865,7 +2183,14 @@
 
   load();
   setupFxCanvas();
+  pause();
   startLevel(true);
+  // 타이틀 화면용 마스코트 (게임 마스코트 복제)
+  const tm = mascotEl.cloneNode(true);
+  tm.removeAttribute('id');
+  tm.className = 'mascot idle';
+  $('titleMascot').appendChild(tm);
+  showTitle();
   requestAnimationFrame(frame);
 })();
 </script>
