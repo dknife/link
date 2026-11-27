@@ -286,14 +286,18 @@
     box-shadow: var(--shadow-lg), 0 0 0 1px var(--line);
     text-align: center; cursor: pointer;
     transform: translate(-50%, -12px) scale(.96); opacity: 0; pointer-events: none;
-    transition: transform .7s cubic-bezier(.16,1,.3,1), opacity .4s, padding .4s, width .4s;
+    transition: padding .4s, width .4s;
   }
-  .win-banner.show { transform: translate(-50%, 0) scale(1); opacity: 1; pointer-events: auto; }
+  .win-banner.show { pointer-events: auto; animation: bannerIn .75s cubic-bezier(.16,1,.3,1) forwards; }
+  @keyframes bannerIn {
+    from { opacity: 0; transform: translate(-50%, -16px) scale(.9); }
+    to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  }
   .win-kicker {
     font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase;
     background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent;
   }
-  .win-title { font-size: 23px; font-weight: 900; letter-spacing: -0.04em; margin: 2px 0 6px; }
+  .win-title { font-size: 14px; font-weight: 700; color: var(--ink-2); letter-spacing: -0.01em; margin: 6px 0 8px; }
   .stars { display: flex; justify-content: center; gap: 6px; height: 26px; margin-bottom: 8px; }
   .stars svg { width: 26px; height: 26px; transform: scale(0); overflow: visible; }
   .stars svg path { fill: var(--surface-2); stroke: var(--line); stroke-width: 1; }
@@ -306,7 +310,7 @@
   .win-body { overflow: hidden; max-height: 120px; transition: max-height .45s cubic-bezier(.16,1,.3,1), opacity .3s; }
   .win-banner.mini { padding: 8px 14px; width: auto; }
   .win-banner.mini .win-body { max-height: 0; opacity: 0; }
-  .win-banner.mini .win-title { font-size: 14px; margin: 0; }
+  .win-banner.mini .win-title { display: none; }
   .win-banner.mini .win-kicker { display: none; }
 
   .next-btn {
@@ -318,12 +322,13 @@
     cursor: pointer; white-space: nowrap;
     box-shadow: 0 10px 26px rgba(109,94,252,.45), inset 0 1px 0 rgba(255,255,255,.3);
     transform: translate(-50%, 8px); opacity: 0; pointer-events: none;
-    transition: transform .6s cubic-bezier(.16,1,.3,1), opacity .3s;
   }
-  .next-btn.show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+  .next-btn.show { pointer-events: auto; animation: nextIn .6s cubic-bezier(.34,1.56,.64,1) forwards, glowPulseBtn 2s ease-in-out .8s infinite; }
+  @keyframes nextIn { from { opacity: 0; transform: translate(-50%, 10px) scale(.8); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+  @keyframes glowPulseBtn { 0%, 100% { box-shadow: 0 10px 26px rgba(143,132,255,.45); } 50% { box-shadow: 0 10px 36px rgba(255,122,184,.75); } }
   .next-btn svg { width: 16px; height: 16px; transition: transform .25s; }
   .next-btn:hover svg { transform: translateX(3px); }
-  .next-btn:active { transform: translate(-50%, 1px) scale(.98); }
+  .next-btn:active { filter: brightness(.92); }
 
   /* ===== 컨트롤 ===== */
   .controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -360,7 +365,71 @@
   .help a { color: var(--ink-3); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   .help a:hover { color: var(--ink-2); }
 
+  /* ===== 게임 텍스트 그래픽 ===== */
+  .gtext {
+    font-weight: 900; letter-spacing: -0.03em; line-height: 1;
+    background: linear-gradient(180deg, #ffffff 0%, #fff1b8 38%, #ffb347 70%, #ff7a3c 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    -webkit-text-stroke: 1px rgba(255,255,255,.35);
+    filter: drop-shadow(0 3px 0 #5a2fc2) drop-shadow(0 6px 0 #2a1670) drop-shadow(0 12px 18px rgba(0,0,0,.55));
+  }
+  .gtext.cool { background-image: linear-gradient(180deg, #ffffff 0%, #c8f4ff 40%, #6fd6ff 70%, #8f84ff 100%); }
+  .gtext.pink { background-image: linear-gradient(180deg, #ffffff 0%, #ffd1ea 40%, #ff7ab8 75%, #d946ef 100%); }
+  .gtext.red  { background-image: linear-gradient(180deg, #ffffff 0%, #ffc2cb 40%, #ff6b81 75%, #e11d48 100%);
+                filter: drop-shadow(0 3px 0 #7f1d3a) drop-shadow(0 10px 16px rgba(0,0,0,.5)); }
+
+  .tfx { position: absolute; inset: 0; pointer-events: none; z-index: 6; overflow: visible; }
+  .tfx .pop {
+    position: absolute; transform: translate(-50%, -50%); white-space: nowrap; text-align: center;
+    animation: popText 1.1s cubic-bezier(.16,1,.3,1) forwards;
+  }
+  .tfx .pop .big { display: block; font-size: 30px; }
+  .tfx .pop .small { display: block; font-size: 13px; margin-top: 2px; font-weight: 800; letter-spacing: .14em; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+  @keyframes popText {
+    0% { opacity: 0; transform: translate(-50%, -30%) scale(.3) rotate(-8deg); }
+    18% { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(2deg); }
+    30% { transform: translate(-50%, -50%) scale(1) rotate(0); }
+    75% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -110%) scale(.95); }
+  }
+
+  /* 레벨 시작 스플래시 */
+  .splash {
+    position: absolute; inset: 0; z-index: 7; pointer-events: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border-radius: var(--radius);
+    background: radial-gradient(circle at 50% 50%, rgba(13,12,29,.78), rgba(13,12,29,.35) 70%);
+    opacity: 0;
+  }
+  .splash.show { animation: splashFade 1.7s ease forwards; }
+  @keyframes splashFade { 0% { opacity: 0; } 10% { opacity: 1; } 72% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+  .splash-kicker { font-size: 15px; font-weight: 900; letter-spacing: .5em; margin-left: .5em; color: var(--accent-3); text-shadow: 0 0 18px rgba(79,216,255,.7); }
+  .splash-num { font-size: 96px; margin: 4px 0 8px; }
+  .splash-sub {
+    display: inline-flex; gap: 8px; align-items: center;
+    padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,.1);
+    font-size: 13px; font-weight: 800; color: #fff; letter-spacing: .04em;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+  .splash.show .splash-kicker { animation: riseIn .5s cubic-bezier(.16,1,.3,1) both; }
+  .splash.show .splash-num { animation: stampIn .55s cubic-bezier(.34,1.56,.64,1) .08s both; }
+  .splash.show .splash-sub { animation: riseIn .5s cubic-bezier(.16,1,.3,1) .3s both; }
+  @keyframes stampIn { from { opacity: 0; transform: scale(2.4) rotate(-6deg); } to { opacity: 1; transform: scale(1); } }
+  @keyframes riseIn { from { opacity: 0; transform: translateY(12px); } }
+
+  /* 성공 카드 타이틀: 글자가 하나씩 떨어짐 */
+  .win-head { font-size: 44px; margin: 4px 0 2px; display: flex; justify-content: center; }
+  .win-head span { display: inline-block; opacity: 0; }
+  .win-banner.show .win-head span { animation: letterDrop .6s cubic-bezier(.34,1.56,.64,1) both; }
+  @keyframes letterDrop { from { opacity: 0; transform: translateY(-38px) scale(.6) rotate(-14deg); } to { opacity: 1; transform: none; } }
+  .win-banner.mini .win-head { font-size: 22px; margin: 0; }
+
+  /* 점수가 HUD로 날아감 */
+  .fly { position: fixed; z-index: 60; pointer-events: none; font-size: 30px; transform: translate(-50%, -50%); }
+
   @media (max-width: 420px) {
+    .splash-num { font-size: 76px; }
+    .win-head { font-size: 38px; }
     h1 { font-size: 27px; }
     .stat { padding: 8px; gap: 7px; }
     .stat .ico { width: 26px; height: 26px; border-radius: 8px; }
@@ -467,8 +536,15 @@
 
   <div class="board-wrap" id="boardWrap">
     <canvas id="board"></canvas>
+    <div class="tfx" id="tfx"></div>
+    <div class="splash" id="splash">
+      <div class="splash-kicker">LEVEL</div>
+      <div class="splash-num gtext" id="splashNum">01</div>
+      <div class="splash-sub" id="splashSub">4 × 4</div>
+    </div>
     <div class="win-banner" id="winBanner" title="눌러서 접기/펼치기">
-      <div class="win-kicker">Level Clear</div>
+      <div class="win-kicker" id="winKicker">Level Clear</div>
+      <div class="win-head gtext" id="winHead"></div>
       <div class="win-title" id="winTitle">완벽한 고리</div>
       <div class="win-body">
         <div class="stars" id="stars"></div>
@@ -700,10 +776,12 @@
   }
 
   function tryGeneratePuzzle(N, hintRatio) {
-    const minCoverage = Math.max(3, Math.floor(N * N * 0.25));
-    for (let retry = 0; retry < 30; retry++) {
+    // 너무 쉬운 퍼즐(짧은 고리 + 0투성이) 방지: 고리 길이와 숫자 밀도 하한
+    const minCoverage = Math.max(3, Math.floor(N * N * 0.45));
+    const minLoop = 2 * N + 2;
+    for (let retry = 0; retry < 80; retry++) {
       const loop = tryGenerateLoop(N);
-      if (!loop || loop.length < 6) continue;
+      if (!loop || loop.length < minLoop) continue;
       const numbers = grid(N, N, 0);
       for (const e of loop) {
         const { r1, c1, r2, c2 } = e;
@@ -940,6 +1018,39 @@
   }
   function floatText(x, y, text, color) {
     floats.push({ x, y, text, color: color || T.ok, life: 0.9, max: 0.9 });
+  }
+
+  // ===== 텍스트 그래픽 (DOM 레이어) =====
+  const tfx = $('tfx');
+  function popText(big, small, x, y, variant) {
+    const el = document.createElement('div');
+    el.className = 'pop';
+    el.style.left = clamp(x, 70, state.SIZE - 70) + 'px';
+    el.style.top = clamp(y, 40, state.SIZE - 30) + 'px';
+    el.innerHTML = `<span class="big gtext ${variant || ''}">${big}</span>` + (small ? `<span class="small">${small}</span>` : '');
+    tfx.appendChild(el);
+    el.addEventListener('animationend', () => el.remove());
+  }
+  function showSplash(level, n) {
+    const sp = $('splash');
+    $('splashNum').textContent = String(level).padStart(2, '0');
+    $('splashSub').textContent = `${n} × ${n}  ·  ${n <= 4 ? '쉬움' : n <= 5 ? '보통' : n <= 6 ? '어려움' : '도전'}`;
+    sp.classList.remove('show'); void sp.offsetWidth; sp.classList.add('show');
+  }
+  function flyScore(text, fromRect) {
+    const target = $('scoreVal').getBoundingClientRect();
+    const el = document.createElement('div');
+    el.className = 'fly gtext';
+    el.textContent = text;
+    document.body.appendChild(el);
+    const x0 = fromRect.left + fromRect.width / 2, y0 = fromRect.top + fromRect.height / 2;
+    const x1 = target.left + target.width / 2, y1 = target.top + target.height / 2;
+    const anim = el.animate([
+      { left: x0 + 'px', top: y0 + 'px', transform: 'translate(-50%,-50%) scale(.4)', opacity: 0 },
+      { left: x0 + 'px', top: (y0 - 30) + 'px', transform: 'translate(-50%,-50%) scale(1.5)', opacity: 1, offset: 0.3 },
+      { left: x1 + 'px', top: y1 + 'px', transform: 'translate(-50%,-50%) scale(.5)', opacity: .9 },
+    ], { duration: 1100, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' });
+    anim.onfinish = () => { el.remove(); bump($('scoreStat')); sfx.star(2); };
   }
 
   // ===== 이펙트: 화면 전체 =====
@@ -1387,6 +1498,9 @@
     setupCanvas();
     updateHUD();
     $('timeVal').textContent = '0:00';
+    showSplash(state.level, gen.N);
+    tfx.innerHTML = '';
+    state.combo = 0; state.lastOk = 0;
     if (first && state.solvedCount === 0) say('안녕, 이안! 나는 링코야. 점을 이어서 숫자에 맞는 하나의 고리를 만들어 줘.', 'happy', 2200);
     else if (first) say(`다시 왔구나, 이안! 레벨 ${state.level}부터 이어서 하자.`, 'happy', 1600);
     else say(`레벨 ${state.level} · ${gen.N}×${gen.N} 퍼즐이야. 화이팅!`, 'happy', 1500);
@@ -1405,6 +1519,7 @@
     state.drawing = null; state.hover = null;
     state.winTime = performance.now();
     state.finalTime = (state.winTime - state.startTime) / 1000;
+    $('splash').classList.remove('show');
     buildLoop();
 
     const N = state.size;
@@ -1435,12 +1550,17 @@
 
     setTimeout(() => {
       if (!state.solved) return;
+      const perfect = stars === 3;
+      $('winKicker').textContent = `Level ${String(state.level).padStart(2, '0')} ${perfect ? '· No Hint' : 'Clear'}`;
+      const head = $('winHead');
+      head.className = 'win-head gtext ' + (perfect ? '' : 'cool');
+      head.innerHTML = [...(perfect ? 'PERFECT!' : 'CLEAR!')].map((ch, i) => `<span style="animation-delay:${0.05 + i * 0.06}s">${ch}</span>`).join('');
       $('winTitle').textContent = pick(WIN_TITLES);
       $('winTime').textContent = fmtTime(state.finalTime);
       winBanner.classList.add('show');
+      flyScore('+' + gained, canvas.getBoundingClientRect());
       countUp(0, gained, 900, v => { $('winScore').textContent = '+' + Math.round(v); });
-      countUp(prevScore, state.score, 1200, v => { state.shownScore = v; $('scoreVal').textContent = Math.round(v).toLocaleString(); });
-      bump($('scoreStat'));
+      setTimeout(() => countUp(prevScore, state.score, 900, v => { state.shownScore = v; $('scoreVal').textContent = Math.round(v).toLocaleString(); }), 1000);
       $('stars').querySelectorAll('svg').forEach((s, i) => setTimeout(() => {
         if (!state.solved) return;
         s.setAttribute('class', 'pop' + (i < stars ? ' on' : ''));
@@ -1594,7 +1714,7 @@
     }
 
     const N = state.size;
-    let newOk = 0, newOver = false;
+    let newOk = 0, newOver = false, okPos = null;
     for (let r = 0; r < N; r++)
       for (let c = 0; c < N; c++) {
         const s = cellStatus(r, c);
@@ -1605,6 +1725,7 @@
           const cx = px(c) + state.CELL / 2, cy = py(r) + state.CELL / 2;
           spawnSparks(cx, cy, 10, [T.ok, T.mint, T.amber], 130);
           floatText(cx, cy - state.CELL * 0.36, '✓');
+          okPos = { x: cx, y: cy };
         }
         if (s === 'over') newOver = true;
         state.cStat[r][c] = s;
@@ -1617,9 +1738,25 @@
         state.dotDeg[r][c] = d;
       }
 
-    if (newOk) sfx.ok();
+    if (newOk) {
+      sfx.ok();
+      // 콤보: 짧은 시간 안에 숫자를 연달아 맞추면 텍스트 연출
+      if (action !== 'hint') {
+        state.combo = now - (state.lastOk || 0) < 3500 ? (state.combo || 0) + newOk : newOk;
+        state.lastOk = now;
+        const y = okPos.y - state.CELL * 0.7;
+        if (state.combo >= 2) {
+          const label = ['GOOD', 'GREAT', 'AWESOME', 'AMAZING', 'UNSTOPPABLE'][Math.min(state.combo - 2, 4)];
+          popText(`COMBO ×${state.combo}`, label, okPos.x, y, state.combo >= 4 ? 'pink' : '');
+          if (state.combo >= 3) sfx.star(Math.min(state.combo - 3, 3));
+        } else if (newOk === 1 && Math.random() < 0.35) {
+          popText(pick(['NICE!', 'GOOD!', 'YES!']), '', okPos.x, y, 'cool');
+        }
+      }
+    }
     if (branch) {
       sfx.bad();
+      popText('OOPS!', '갈림길', m.x, m.y - state.CELL * 0.5, 'red');
       boardWrap.classList.remove('shake'); void boardWrap.offsetWidth; boardWrap.classList.add('shake');
       say('앗, 갈림길은 안 돼! 한 줄로 이어 줘.', 'worried', 1800);
     } else if (newOver) {
