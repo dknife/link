@@ -471,6 +471,45 @@
   .switch.on { background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
   .switch.on::after { transform: translateX(18px); }
 
+  /* ===== 랭크 배지 ===== */
+  .rank {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 14px;
+    padding: 7px 14px 7px 8px; border-radius: 999px;
+    background: linear-gradient(90deg, rgba(255,192,77,.16), rgba(255,122,184,.16));
+    box-shadow: 0 0 0 1px rgba(255,192,77,.3);
+    font-size: 13px; font-weight: 800; color: var(--ink);
+    animation: riseIn .7s cubic-bezier(.16,1,.3,1) .45s both;
+  }
+  .rank .em { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; background: linear-gradient(135deg, var(--amber), var(--accent-2)); box-shadow: 0 0 12px rgba(255,192,77,.6); }
+  .rank small { color: var(--ink-3); font-weight: 700; font-size: 11px; margin-left: 2px; }
+
+  /* ===== 업적 토스트 ===== */
+  .toasts { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 70; display: grid; gap: 8px; width: min(92vw, 360px); pointer-events: none; }
+  .toast {
+    display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; border-radius: 18px;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    box-shadow: var(--shadow-lg), 0 0 0 1px rgba(255,192,77,.35);
+    animation: toastIn .6s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  .toast.out { animation: toastOut .4s ease-in forwards; }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(-30px) scale(.9); } }
+  @keyframes toastOut { to { opacity: 0; transform: translateY(-20px) scale(.95); } }
+  .toast .badge {
+    flex: 0 0 auto; width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; font-size: 22px;
+    background: linear-gradient(135deg, var(--amber), var(--accent-2));
+    box-shadow: 0 6px 16px rgba(255,122,184,.45), inset 0 1px 0 rgba(255,255,255,.4);
+    animation: badgeSpin .8s cubic-bezier(.34,1.56,.64,1) .1s both;
+  }
+  @keyframes badgeSpin { from { transform: rotate(-180deg) scale(0); } }
+  .toast .k { font-size: 10.5px; font-weight: 900; letter-spacing: .14em; color: var(--amber); }
+  .toast .t { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; }
+  .toast .d { font-size: 12px; color: var(--ink-2); font-weight: 600; }
+
+  /* 말풍선 타자 커서 */
+  .bubble .caret { display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--accent); animation: caret .6s steps(1) infinite; }
+  @keyframes caret { 50% { opacity: 0; } }
+
   /* ===== 게임 텍스트 그래픽 ===== */
   .gtext {
     font-weight: 900; letter-spacing: -0.03em; line-height: 1;
@@ -690,13 +729,16 @@
       <button class="btn btn-ghost" id="newGameBtn">새 게임</button>
       <button class="btn btn-ghost" id="howBtn">게임 방법</button>
     </div>
+    <div class="rank" id="tsRank"><span class="em">🌱</span>새싹 탐험가</div>
     <div class="title-stats">
       <div><b id="tsLevel">1</b>레벨</div>
+      <div><b id="tsStars">0</b>별</div>
       <div><b id="tsSolved">0</b>해결</div>
       <div><b id="tsScore">0</b>점수</div>
     </div>
   </div>
 </div>
+<div class="toasts" id="toasts"></div>
 
 <!-- 게임 방법 -->
 <div class="sheet-wrap" id="howSheet">
@@ -787,6 +829,7 @@
   const SAVE_KEY = 'slitherlink-dynamic-v1';
   const state = {
     level: 1, solvedCount: 0, score: 0, shownScore: 0, muted: false, vibrate: true,
+    stars: 0, ach: [], noHintStreak: 0,
     history: [], group: 0, replaying: false, pausedAt: 0,
     size: 4, puzzle: [], solution: [], solutionSet: new Set(),
     h: [], v: [], hL: [], hX: [], vL: [], vX: [],
@@ -811,6 +854,9 @@
         state.score = s.score | 0;
         state.muted = !!s.muted;
         state.vibrate = s.vibrate !== false;
+        state.stars = s.stars | 0;
+        state.ach = Array.isArray(s.ach) ? s.ach : [];
+        state.noHintStreak = s.noHintStreak | 0;
       }
     } catch (e) { /* 저장소 사용 불가 */ }
     state.shownScore = state.score;
@@ -819,8 +865,50 @@
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify({
         level: state.level, solvedCount: state.solvedCount, score: state.score, muted: state.muted, vibrate: state.vibrate,
+        stars: state.stars, ach: state.ach, noHintStreak: state.noHintStreak,
       }));
     } catch (e) { /* 무시 */ }
+  }
+
+  // ===== 랭크 & 업적 =====
+  const RANKS = [
+    [0, '🌱', '새싹 탐험가'], [3, '✏️', '점 잇기 견습생'], [8, '🔗', '고리 수집가'],
+    [15, '🔍', '퍼즐 탐정'], [25, '💎', '링크 장인'], [40, '👑', '링크 마스터'], [60, '🌟', '전설의 고리꾼'],
+  ];
+  const rankOf = n => RANKS.reduce((acc, r) => (n >= r[0] ? r : acc), RANKS[0]);
+  const ACH = {
+    first:   ['🎉', '첫 고리 완성', '첫 퍼즐을 풀었어!'],
+    perfect: ['⭐', '퍼펙트 클리어', '힌트 없이 빠르게 별 3개!'],
+    speed:   ['⚡', '번개 손', '엄청 빠른 속도로 해결!'],
+    streak5: ['🔥', '힌트 없이 5연속', '스스로 다섯 번 연속 해결!'],
+    solved10:['🏅', '퍼즐 10개', '벌써 10개나 풀었어!'],
+    solved30:['🏆', '퍼즐 30개', '진정한 퍼즐러!'],
+    big:     ['🧩', '7×7 정복', '가장 큰 퍼즐을 해결!'],
+    combo5:  ['💥', '콤보 ×5', '숫자 다섯 개를 연달아 맞췄어!'],
+  };
+  const toastBox = document.getElementById('toasts');
+  let nextToastAt = 0;
+  function toast(emoji, kicker, title, desc) {
+    // 여러 개가 동시에 뜨면 0.9초 간격으로 순서대로 표시
+    const now = performance.now();
+    const delay = Math.max(0, nextToastAt - now);
+    nextToastAt = now + delay + 900;
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.innerHTML = `<div class="badge">${emoji}</div><div><div class="k">${kicker}</div><div class="t">${title}</div><div class="d">${desc}</div></div>`;
+      toastBox.appendChild(el);
+      sfx.star(3); buzz(20);
+      setTimeout(() => el.classList.add('out'), 3200);
+      setTimeout(() => el.remove(), 3700);
+    }, delay);
+  }
+  function unlock(id) {
+    if (state.ach.includes(id)) return;
+    state.ach.push(id);
+    save();
+    const [em, t, d] = ACH[id];
+    toast(em, 'ACHIEVEMENT', t, d);
   }
   // 모바일 햅틱
   function buzz(pattern) {
@@ -1122,11 +1210,27 @@
 
   // ===== 마스코트 =====
   let moodTimer = null, curMood = 'idle', actTimer = null;
-  function say(text, mood, duration) {
-    bubbleEl.textContent = text;
+  // 말풍선: 한 글자씩 타이핑되는 연출
+  let typeTimer = null;
+  function typeText(text, mood) {
+    clearInterval(typeTimer);
     bubbleEl.className = 'bubble';
     void bubbleEl.offsetWidth;
     bubbleEl.className = 'bubble pop ' + (mood || '');
+    const chars = [...text];
+    let i = 0;
+    const caret = '<span class="caret"></span>';
+    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const step = () => {
+      i = Math.min(chars.length, i + 2);
+      bubbleEl.innerHTML = esc(chars.slice(0, i).join('')) + (i < chars.length ? caret : '');
+      if (i >= chars.length) clearInterval(typeTimer);
+    };
+    step();
+    typeTimer = setInterval(step, 28);
+  }
+  function say(text, mood, duration) {
+    typeText(text, mood);
     setMood(mood || 'idle', duration);
   }
   function setMood(mood, duration) {
@@ -1707,9 +1811,24 @@
     const stars = state.hintsUsed === 0 && state.finalTime <= N * N * 5 ? 3
       : (state.hintsUsed <= 1 && state.finalTime <= N * N * 12 ? 2 : 1);
     const prevScore = state.score;
+    const prevRank = rankOf(state.solvedCount);
     state.score += gained;
     state.solvedCount++;
+    state.stars += stars;
+    state.noHintStreak = state.hintsUsed === 0 ? state.noHintStreak + 1 : 0;
     save();
+    // 업적 & 랭크업은 성공 카드가 뜬 뒤 토스트로
+    setTimeout(() => {
+      unlock('first');
+      if (stars === 3) unlock('perfect');
+      if (state.finalTime < N * N * 2.2) unlock('speed');
+      if (state.noHintStreak >= 5) unlock('streak5');
+      if (state.solvedCount >= 10) unlock('solved10');
+      if (state.solvedCount >= 30) unlock('solved30');
+      if (N >= 7) unlock('big');
+      const nr = rankOf(state.solvedCount);
+      if (nr !== prevRank) toast(nr[1], 'RANK UP', nr[2], '새로운 칭호를 얻었어!');
+    }, 2200);
     updateHUD();
     bump($('solvedStat'));
 
@@ -1975,6 +2094,7 @@
           const label = ['GOOD', 'GREAT', 'AWESOME', 'AMAZING', 'UNSTOPPABLE'][Math.min(state.combo - 2, 4)];
           popText(`COMBO ×${state.combo}`, label, okPos.x, y, state.combo >= 4 ? 'pink' : '');
           if (state.combo >= 3) sfx.star(Math.min(state.combo - 3, 3));
+          if (state.combo >= 5) unlock('combo5');
         } else if (newOk === 1 && Math.random() < 0.35) {
           popText(pick(['NICE!', 'GOOD!', 'YES!']), '', okPos.x, y, 'cool');
         }
@@ -2089,6 +2209,7 @@
   }
   function resetProgress() {
     state.level = 1; state.solvedCount = 0; state.score = 0; state.shownScore = 0;
+    state.stars = 0; state.noHintStreak = 0;
     save();
   }
   armed($('restartBtn'), '처음부터 다시 (레벨 1)', '정말? 한 번 더 누르면 초기화', () => {
@@ -2107,6 +2228,10 @@
     $('tsLevel').textContent = state.level;
     $('tsSolved').textContent = state.solvedCount;
     $('tsScore').textContent = state.score.toLocaleString();
+    $('tsStars').textContent = state.stars;
+    const rk = rankOf(state.solvedCount);
+    const nextRk = RANKS.find(r => r[0] > state.solvedCount);
+    $('tsRank').innerHTML = `<span class="em">${rk[1]}</span>${rk[2]}` + (nextRk ? `<small>다음까지 ${nextRk[0] - state.solvedCount}개</small>` : '');
     const cont = state.level > 1 || state.solvedCount > 0;
     $('playLabel').textContent = cont ? `계속하기 · Lv.${String(state.level).padStart(2, '0')}` : '시작하기';
     $('newGameBtn').style.display = cont ? '' : 'none';
@@ -2155,7 +2280,7 @@
   setInterval(() => {
     if (state.solved || document.hidden || state.pausedAt) return;
     const idle = performance.now() - state.lastAction;
-    if (idle > 45000 && curMood !== 'sleep') { setMood('sleep'); bubbleEl.textContent = '쿨쿨… (나를 누르면 깨어나)'; bubbleEl.className = 'bubble pop'; }
+    if (idle > 45000 && curMood !== 'sleep') { setMood('sleep'); typeText('쿨쿨… (나를 누르면 깨어나)'); }
     else if (idle > 22000 && !tipShown) { tipShown = true; say(pick(TIPS), 'think', 2600); }
     if (idle < 22000) tipShown = false;
   }, 3000);
