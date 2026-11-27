@@ -842,6 +842,8 @@
   };
   const parts = [];
   const floats = [];
+  const ripples = []; // 터치 파동
+  const trail = [];   // 드래그 궤적
   const fxParts = [];
   let fireworkTimer = null;
 
@@ -1457,6 +1459,8 @@
       f.life -= dt; f.y -= 26 * dt;
       if (f.life <= 0) floats.splice(i, 1);
     }
+    for (let i = ripples.length - 1; i >= 0; i--) { ripples[i].life -= dt * 2.2; if (ripples[i].life <= 0) ripples.splice(i, 1); }
+    for (let i = trail.length - 1; i >= 0; i--) { trail[i].life -= dt * 3; if (trail[i].life <= 0) trail.splice(i, 1); }
   }
 
   function strokeSeg(x1, y1, x2, y2, p) {
@@ -1690,6 +1694,22 @@
         const face = p.dx !== 0 ? -Math.sign(p.dx) : 0;
         const hop = Math.abs(Math.sin(t / 125 + i * 1.7));
         drawCritter(p.x, p.y - C * 0.04, C * 0.19 * easeOutBack(appear), colors[i], face, hop, t, i);
+      }
+    }
+
+    // 터치 파동 & 드래그 궤적
+    for (const rp of ripples) {
+      const a = rp.life;
+      ctx.strokeStyle = rgba(rp.x2 ? T.warn : T.accent3, a * 0.6); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(rp.x, rp.y, C * (0.12 + (1 - a) * 0.45), 0, 6.283); ctx.stroke();
+    }
+    if (trail.length > 1) {
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      for (let i = 1; i < trail.length; i++) {
+        const a = trail[i].life;
+        ctx.strokeStyle = rgba(T.accent3, a * 0.35);
+        ctx.lineWidth = lw * 1.6 * a;
+        ctx.beginPath(); ctx.moveTo(trail[i - 1].x, trail[i - 1].y); ctx.lineTo(trail[i].x, trail[i].y); ctx.stroke();
       }
     }
 
@@ -2126,11 +2146,18 @@
     sfx.ensure();
     try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
     const { mx, my } = toLocal(e);
-    startDraw(mx, my, e.button === 2 || state.touchX ? 2 : 1);
+    const xMode = e.button === 2 || state.touchX;
+    if (!state.solved) ripples.push({ x: mx, y: my, life: 1, x2: xMode });
+    trail.length = 0;
+    startDraw(mx, my, xMode ? 2 : 1);
   });
   canvas.addEventListener('pointermove', e => {
     const { mx, my } = toLocal(e);
-    if (state.drawing) continueDraw(mx, my);
+    if (state.drawing) {
+      trail.push({ x: mx, y: my, life: 1 });
+      if (trail.length > 40) trail.shift();
+      continueDraw(mx, my);
+    }
     else if (e.pointerType === 'mouse') state.hover = getEdgeAt(mx, my);
   });
   canvas.addEventListener('pointerup', endDraw);
